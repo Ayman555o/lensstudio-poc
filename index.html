@@ -3,33 +3,73 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Lens Studio Security Test</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lens Studio Security PoC</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #111827;
+      color: #f9fafb;
+      max-width: 750px;
+      margin: 50px auto;
+      padding: 20px;
+    }
+    .panel {
+      background: #1f2937;
+      padding: 20px;
+      border-radius: 10px;
+    }
+    .status { color: #fbbf24; }
+    pre {
+      background: #030712;
+      padding: 15px;
+      border-radius: 8px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+  </style>
 </head>
 <body>
-  <h2>Lens Studio Security Test</h2>
-  <button id="test">Test Local WebSocket</button>
-  <pre id="result">Waiting...</pre>
+  <div class="panel">
+    <h2>Lens Studio Security PoC</h2>
+    <p>Automatic local WebSocket connectivity test</p>
+    <p id="status" class="status">Connecting...</p>
+    <h3>Evidence</h3>
+    <pre id="output">Waiting for Lens Studio...</pre>
+  </div>
 
   <script>
-    document.getElementById("test").onclick = () => {
-      const output = document.getElementById("result");
-      output.textContent = "Connecting to local test service...";
+    const status = document.getElementById("status");
+    const output = document.getElementById("output");
 
+    function log(message) {
+      output.textContent += "\n" + message;
+    }
+
+    function connect() {
       const ws = new WebSocket("ws://127.0.0.1:21919");
 
       ws.onopen = () => {
-        output.textContent = "SUCCESS: Local WebSocket connection established.";
+        status.textContent = "CONNECTED";
+        log("[+] WebSocket connection established");
       };
 
       ws.onmessage = (event) => {
-        output.textContent += "\nServer response: " + event.data;
-        ws.close();
+        log("[+] Server response:");
+        log(event.data);
       };
 
       ws.onerror = () => {
-        output.textContent = "Connection failed or blocked by browser.";
+        status.textContent = "Connection failed";
+        log("[-] WebSocket error");
       };
-    };
+
+      ws.onclose = () => {
+        log("[*] Connection closed");
+      };
+    }
+
+    window.addEventListener("DOMContentLoaded", connect);
   </script>
 </body>
 </html>
