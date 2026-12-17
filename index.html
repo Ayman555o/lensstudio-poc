@@ -1,1 +1,35 @@
-<h1>ayman test poc</h1>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Lens Studio Security Test</title>
+</head>
+<body>
+  <h2>Lens Studio Security Test</h2>
+  <button id="test">Test Local WebSocket</button>
+  <pre id="result">Waiting...</pre>
+
+  <script>
+    document.getElementById("test").onclick = () => {
+      const output = document.getElementById("result");
+      output.textContent = "Connecting to local test service...";
+
+      const ws = new WebSocket("ws://127.0.0.1:21919");
+
+      ws.onopen = () => {
+        output.textContent = "SUCCESS: Local WebSocket connection established.";
+      };
+
+      ws.onmessage = (event) => {
+        output.textContent += "\nServer response: " + event.data;
+        ws.close();
+      };
+
+      ws.onerror = () => {
+        output.textContent = "Connection failed or blocked by browser.";
+      };
+    };
+  </script>
+</body>
+</html>
